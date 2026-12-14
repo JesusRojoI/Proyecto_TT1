@@ -155,8 +155,9 @@ class TranslationServiceTest {
         assertNotNull(dot);
         assertTrue(dot.startsWith("digraph ArbolSintactico"));
         assertTrue(dot.contains("N00001"));
-        assertTrue(dot.contains("rankdir=LR"));
+        assertTrue(dot.contains("rankdir=TB"));
         assertTrue(dot.contains("shape=ellipse"));
+        assertTrue(dot.contains("fillcolor=\"white\""));
         assertTrue(dot.contains("PROY"));
         assertTrue(dot.contains("ListaAtributos"));
         assertTrue(dot.contains("ATRIBUTO"));

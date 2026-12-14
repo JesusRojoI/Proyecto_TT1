@@ -597,6 +597,21 @@ public class parser extends java_cup.runtime.lr_parser {
         return t("ATRIBUTO", text, SyntaxNode.ATTRIBUTE);
     }
 
+    /* La gramática docente define ListaAtributos ::= ATRIBUTO | ... COMA ATRIBUTO.
+       Para que el CST coincida con ese árbol, un atributo simple se enlaza
+       directamente bajo ListaAtributos en lugar de conservar el nodo expr que
+       envuelve a las expresiones escalares. Las expresiones compuestas
+       (operaciones, funciones, literales...) sí mantienen su nodo expr. */
+    private static SyntaxNode listItem(ScalarExpression e) {
+        SyntaxNode syntax = e.getSyntax();
+        if (syntax != null && "expr".equals(syntax.getLabel())
+                && syntax.getChildren().size() == 1
+                && "ATRIBUTO".equals(syntax.getChildren().get(0).getLabel())) {
+            return syntax.getChildren().get(0);
+        }
+        return syntax;
+    }
+
 
 /** Cup generated class to encapsulate user supplied action code.*/
 @SuppressWarnings({"rawtypes", "unchecked", "unused"})
@@ -1163,7 +1178,7 @@ class CUP$parser$actions {
 		int eright = ((java_cup.runtime.Symbol)CUP$parser$stack.peek()).right;
 		ScalarExpression e = (ScalarExpression)((java_cup.runtime.Symbol) CUP$parser$stack.peek()).value;
 		 ExpressionList l = new ExpressionList(e);
-                   l.setSyntax(nt("ListaAtributos", e.getSyntax()));
+                   l.setSyntax(nt("ListaAtributos", listItem(e)));
                    RESULT = l; 
               CUP$parser$result = parser.getSymbolFactory().newSymbol("attrList",3, ((java_cup.runtime.Symbol)CUP$parser$stack.peek()), ((java_cup.runtime.Symbol)CUP$parser$stack.peek()), RESULT);
             }
@@ -1181,7 +1196,7 @@ class CUP$parser$actions {
 		ScalarExpression e = (ScalarExpression)((java_cup.runtime.Symbol) CUP$parser$stack.peek()).value;
 		 SyntaxNode previous = a.getSyntax();
                    ExpressionList l = a.add(e);
-                   l.setSyntax(nt("ListaAtributos", previous, t(","), e.getSyntax()));
+                   l.setSyntax(nt("ListaAtributos", previous, t(","), listItem(e)));
                    RESULT = l; 
               CUP$parser$result = parser.getSymbolFactory().newSymbol("attrList",3, ((java_cup.runtime.Symbol)CUP$parser$stack.elementAt(CUP$parser$top-2)), ((java_cup.runtime.Symbol)CUP$parser$stack.peek()), RESULT);
             }

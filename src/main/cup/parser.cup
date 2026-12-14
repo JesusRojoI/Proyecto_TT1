@@ -87,6 +87,21 @@ parser code {:
     private static SyntaxNode attribute(String text) {
         return t("ATRIBUTO", text, SyntaxNode.ATTRIBUTE);
     }
+
+    /* La gramática docente define ListaAtributos ::= ATRIBUTO | ... COMA ATRIBUTO.
+       Para que el CST coincida con ese árbol, un atributo simple se enlaza
+       directamente bajo ListaAtributos en lugar de conservar el nodo expr que
+       envuelve a las expresiones escalares. Las expresiones compuestas
+       (operaciones, funciones, literales...) sí mantienen su nodo expr. */
+    private static SyntaxNode listItem(ScalarExpression e) {
+        SyntaxNode syntax = e.getSyntax();
+        if (syntax != null && "expr".equals(syntax.getLabel())
+                && syntax.getChildren().size() == 1
+                && "ATRIBUTO".equals(syntax.getChildren().get(0).getLabel())) {
+            return syntax.getChildren().get(0);
+        }
+        return syntax;
+    }
 :}
 
 init with {: :};
@@ -284,12 +299,12 @@ complexRelation ::= SELECT LPAREN expr:c RPAREN LPAREN relation:s RPAREN
 /* ---------------- Lista de atributos/expresiones -------------- */
 attrList ::= expr:e
                 {: ExpressionList l = new ExpressionList(e);
-                   l.setSyntax(nt("ListaAtributos", e.getSyntax()));
+                   l.setSyntax(nt("ListaAtributos", listItem(e)));
                    RESULT = l; :}
            | attrList:a COMMA expr:e
                 {: SyntaxNode previous = a.getSyntax();
                    ExpressionList l = a.add(e);
-                   l.setSyntax(nt("ListaAtributos", previous, t(","), e.getSyntax()));
+                   l.setSyntax(nt("ListaAtributos", previous, t(","), listItem(e)));
                    RESULT = l; :}
            ;
 
